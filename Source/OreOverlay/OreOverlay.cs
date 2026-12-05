@@ -7,17 +7,17 @@ using Verse;
 
 namespace OreOverlay
 {
-    public class OreOverlayGrid : MapComponent, ICellBoolGiver
-    {
+	public class OreOverlayGrid : MapComponent, ICellBoolGiver
+	{
 		// State checks toggled by the on-screen buttons
-        public static bool m_ShowOres = false;
-        public static bool m_ShowDeepOres = false;
+		public static bool m_ShowOres = false;
+		public static bool m_ShowDeepOres = false;
 
 		#region Colour Defines
 		private static readonly Color m_DefaultOreColor = Color.green;
-        private static readonly Color m_ChemfuelDeposit = CreateColor(194, 104, 45);
-        private static readonly Color m_SteamVent = CreateColor(41, 68, 194);
-        private static readonly Color m_HexDeposit = CreateColor(96, 194, 82);
+		private static readonly Color m_ChemfuelDeposit = CreateColor(194, 104, 45);
+		private static readonly Color m_SteamVent = CreateColor(41, 68, 194);
+		private static readonly Color m_HexDeposit = CreateColor(96, 194, 82);
 
 		// Colours for ores whose own def data gives a poor or ambiguous colour. Everything else is discovered in FindOwnColor.
 		private static readonly Dictionary<string, Color> m_ColorOverrides = new Dictionary<string, Color>()
@@ -75,9 +75,9 @@ namespace OreOverlay
 		private Map m_Map;
 
 		// Variables used to control the overlay's data for display.
-        private CellBoolDrawer m_Drawer;
+		private CellBoolDrawer m_Drawer;
 		private ThingDef[] m_CellDef = null; // Ore or special thing on each cell, null if none
-        private Color[] m_ColorMap = null;
+		private Color[] m_ColorMap = null;
 		private bool[] m_CellVisible = null; // Precomputed result for GetCellBool
 
 		// Refresh monitoring, per map
@@ -88,12 +88,12 @@ namespace OreOverlay
 		private bool m_WasShown = false;
 
 		// Initialiser
-        public OreOverlayGrid(Map map) : base(map)
-        {
+		public OreOverlayGrid(Map map) : base(map)
+		{
 			// Save the map for checking later
-            m_Map = map;
+			m_Map = map;
 
-            this.m_Drawer = new CellBoolDrawer((ICellBoolGiver)this, map.Size.x, map.Size.z, 3640, 0.33f);
+			this.m_Drawer = new CellBoolDrawer((ICellBoolGiver)this, map.Size.x, map.Size.z, 3640, 0.33f);
 
 			PrepareDefLookup(); // Normally already done on startup
 
@@ -102,7 +102,7 @@ namespace OreOverlay
 			this.m_CellDef = new ThingDef[NumCells];
 			this.m_ColorMap = new Color[NumCells];
 			this.m_CellVisible = new bool[NumCells];
-        }
+		}
 
 		#region Ore data refresh
 		// This function prepares the lookup tables used to determine what is highlighted and in which colour. Update here to support new ores.
@@ -435,7 +435,7 @@ namespace OreOverlay
 
 			if (Changed == true)
 				m_Drawer.SetDirty();
-        }
+		}
 
 		static Color CreateColor(int r, int g, int b)
 		{
@@ -465,16 +465,16 @@ namespace OreOverlay
 
 			// Check for draw debug so we dont do it twice.
 			if ((DebugViewSettings.drawDeepResources == false) && (m_ShowDeepOres == true))
-                this.m_Map.deepResourceGrid.MarkForDraw();
-        }
+				this.m_Map.deepResourceGrid.MarkForDraw();
+		}
 
-        public void MarkForDraw()
-        {
-            if (this.map != Find.CurrentMap)
-                return;
+		public void MarkForDraw()
+		{
+			if (this.map != Find.CurrentMap)
+				return;
 
-            this.m_Drawer.MarkForDraw();
-        }
+			this.m_Drawer.MarkForDraw();
+		}
 
 		// Only the current map is drawn and refreshed. Make sure a map gets a fresh scan when it is switched back to.
 		public override void MapComponentTick()
@@ -485,39 +485,39 @@ namespace OreOverlay
 
 		// This is called during the overlay drawing for each cell to get the state.
 		public bool GetCellBool(int index)
-        {
+		{
 			return (index < m_CellVisible.Length) && m_CellVisible[index];
-        }
-        
+		}
+
 		// This is called during the overlay drawing to colour a cell if flagged above.
-        public Color GetCellExtraColor(int index)
-        {
+		public Color GetCellExtraColor(int index)
+		{
 			if (index >= m_ColorMap.Length)
 				return m_DefaultOreColor;
 
 			return m_ColorMap[index];
-        }
+		}
 		#endregion
 		#region Mouseovers
 		// Handle mouse-over
 		public override void MapComponentOnGUI()
-        {
-            // Dont loose other hover-overs
-            base.MapComponentOnGUI();
-            bool DrawHoverover = true;
+		{
+			// Dont loose other hover-overs
+			base.MapComponentOnGUI();
+			bool DrawHoverover = true;
 
 			// Handle the mouse-over for deep ore
-            if (m_ShowDeepOres == true)
-            {
-                Thing singleSelectedThing = Find.Selector.SingleSelectedThing;
-                if (singleSelectedThing != null)
-                {
-                    CompDeepScanner comp1 = singleSelectedThing.TryGetComp<CompDeepScanner>();
-                    CompDeepDrill comp2 = singleSelectedThing.TryGetComp<CompDeepDrill>();
+			if (m_ShowDeepOres == true)
+			{
+				Thing singleSelectedThing = Find.Selector.SingleSelectedThing;
+				if (singleSelectedThing != null)
+				{
+					CompDeepScanner comp1 = singleSelectedThing.TryGetComp<CompDeepScanner>();
+					CompDeepDrill comp2 = singleSelectedThing.TryGetComp<CompDeepDrill>();
 
-                    if ((comp1 != null) || (comp2 != null))
-                        DrawHoverover = false;
-                }
+					if ((comp1 != null) || (comp2 != null))
+						DrawHoverover = false;
+				}
 
 				/* Even if scanner is offline, you know where the deposit is by descovering it.
                 if (DrawHoverover == true)
@@ -527,15 +527,15 @@ namespace OreOverlay
                 }
 				*/
 
-                if (DrawHoverover == true)
-                    this.RenderDeepDrillDeposit();
-            }
-            
+				if (DrawHoverover == true)
+					this.RenderDeepDrillDeposit();
+			}
+
 			// Handle the mouse over for cliff ores.
-            if ((OreOverlayModOptions.m_ShowSeams == true) && (m_ShowOres == true))
-            {
-                IntVec3 MapCell = UI.MouseCell();
-                if (!MapCell.InBounds(this.m_Map))
+			if ((OreOverlayModOptions.m_ShowSeams == true) && (m_ShowOres == true))
+			{
+				IntVec3 MapCell = UI.MouseCell();
+				if (!MapCell.InBounds(this.m_Map))
 					return;
 
 				int index = m_Map.cellIndices.CellToIndex(MapCell);
@@ -549,57 +549,57 @@ namespace OreOverlay
 					return;
 
 				RenderCliffDeposit(CellDef);
-            }
-        }
+			}
+		}
 
 		// Draw the cliff ore mouseover
-        private void RenderCliffDeposit(ThingDef TargetThing)
-        {
-            IntVec3 MapCell = UI.MouseCell();
-            if (!MapCell.InBounds(this.m_Map))
-                return;
-            
+		private void RenderCliffDeposit(ThingDef TargetThing)
+		{
+			IntVec3 MapCell = UI.MouseCell();
+			if (!MapCell.InBounds(this.m_Map))
+				return;
+
 			ThingDef thingDef = TargetThing.building?.mineableThing;
 
-            if (thingDef == null)
-                return;
+			if (thingDef == null)
+				return;
 
-            Vector2 uiPosition = MapCell.ToVector3().MapToUIPosition();
-            GUI.color = Color.white;
-            Text.Font = GameFont.Small;
-            Text.Anchor = TextAnchor.MiddleLeft;
-            float num2 = (float)(((double)UI.CurUICellSize() - 27.0) / 2.0);
-            Rect rect = new Rect(uiPosition.x + num2, uiPosition.y - UI.CurUICellSize() + num2, 27f, 27f);
+			Vector2 uiPosition = MapCell.ToVector3().MapToUIPosition();
+			GUI.color = Color.white;
+			Text.Font = GameFont.Small;
+			Text.Anchor = TextAnchor.MiddleLeft;
+			float num2 = (float)(((double)UI.CurUICellSize() - 27.0) / 2.0);
+			Rect rect = new Rect(uiPosition.x + num2, uiPosition.y - UI.CurUICellSize() + num2, 27f, 27f);
 
 
 
-            Widgets.ThingIcon(rect, thingDef);
-            Widgets.Label(new Rect(rect.xMax + 4f, rect.y, 999f, 29f), NamedArgumentUtility.Named(thingDef, "RESOURCE").arg.ToString());
-            Text.Anchor = TextAnchor.UpperLeft;
-        }
+			Widgets.ThingIcon(rect, thingDef);
+			Widgets.Label(new Rect(rect.xMax + 4f, rect.y, 999f, 29f), NamedArgumentUtility.Named(thingDef, "RESOURCE").arg.ToString());
+			Text.Anchor = TextAnchor.UpperLeft;
+		}
 
 		// Draw the deep ore mouseover
-        private void RenderDeepDrillDeposit()
-        {
-            IntVec3 c = UI.MouseCell();
-            if (!c.InBounds(this.m_Map))
-                return;
-            ThingDef thingDef = this.m_Map.deepResourceGrid.ThingDefAt(c);
-            if (thingDef == null)
-                return;
-            int num1 = this.m_Map.deepResourceGrid.CountAt(c);
-            if (num1 <= 0)
-                return;
-            Vector2 uiPosition = c.ToVector3().MapToUIPosition();
-            GUI.color = Color.white;
-            Text.Font = GameFont.Small;
-            Text.Anchor = TextAnchor.MiddleLeft;
-            float num2 = (float)(((double)UI.CurUICellSize() - 27.0) / 2.0);
-            Rect rect = new Rect(uiPosition.x + num2, uiPosition.y - UI.CurUICellSize() + num2, 27f, 27f);
-            Widgets.ThingIcon(rect, thingDef);
-            Widgets.Label(new Rect(rect.xMax + 4f, rect.y, 999f, 29f), "DeepResourceRemaining".Translate(NamedArgumentUtility.Named(thingDef, "RESOURCE"), num1.Named("COUNT")));
-            Text.Anchor = TextAnchor.UpperLeft;
-        }
+		private void RenderDeepDrillDeposit()
+		{
+			IntVec3 c = UI.MouseCell();
+			if (!c.InBounds(this.m_Map))
+				return;
+			ThingDef thingDef = this.m_Map.deepResourceGrid.ThingDefAt(c);
+			if (thingDef == null)
+				return;
+			int num1 = this.m_Map.deepResourceGrid.CountAt(c);
+			if (num1 <= 0)
+				return;
+			Vector2 uiPosition = c.ToVector3().MapToUIPosition();
+			GUI.color = Color.white;
+			Text.Font = GameFont.Small;
+			Text.Anchor = TextAnchor.MiddleLeft;
+			float num2 = (float)(((double)UI.CurUICellSize() - 27.0) / 2.0);
+			Rect rect = new Rect(uiPosition.x + num2, uiPosition.y - UI.CurUICellSize() + num2, 27f, 27f);
+			Widgets.ThingIcon(rect, thingDef);
+			Widgets.Label(new Rect(rect.xMax + 4f, rect.y, 999f, 29f), "DeepResourceRemaining".Translate(NamedArgumentUtility.Named(thingDef, "RESOURCE"), num1.Named("COUNT")));
+			Text.Anchor = TextAnchor.UpperLeft;
+		}
 		#endregion
 	}
 }
