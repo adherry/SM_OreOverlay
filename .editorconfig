@@ -1,0 +1,15 @@
+# Editor and `dotnet format` settings, matching the existing style of this repo.
+root = true
+
+[*]
+end_of_line = lf
+insert_final_newline = true
+
+[*.cs]
+charset = utf-8-bom
+indent_style = tab
+indent_size = 4
+
+[*.{xml,csproj}]
+indent_style = space
+indent_size = 2
