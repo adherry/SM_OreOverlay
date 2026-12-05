@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
 using System;
@@ -21,11 +21,11 @@ namespace OreOverlay
                 m_HudIcon = ContentFinder<Texture2D>.Get("UI/Buttons/ShowOreOverlay");
                 m_DeepHudIcon = ContentFinder<Texture2D>.Get("UI/Buttons/ShowDeepOverlay");
             }
-            catch(Exception)
+            catch (Exception)
             {
                 Log.Warning("Exception loading icons for Ore Overlay");
             }
-            
+
             Harmony harmony = new Harmony("adherry.OreOverlayImproved");
             harmony.PatchAll();
 
@@ -35,8 +35,8 @@ namespace OreOverlay
     }
 
 
-	// Add GUI buttons
-	[HarmonyPatch(typeof(PlaySettings), "DoPlaySettingsGlobalControls")]
+    // Add GUI buttons
+    [HarmonyPatch(typeof(PlaySettings), "DoPlaySettingsGlobalControls")]
     internal static class HarmoneyPatchPlaySettings
     {
         [HarmonyPostfix]
@@ -55,25 +55,25 @@ namespace OreOverlay
             row.ToggleableIcon(ref OreOverlayGrid.m_ShowDeepOres, HarmonyPatches.m_DeepHudIcon, "OreOverlay.ShowDrillOverlay".Translate(), SoundDefOf.Mouseover_ButtonToggle);
         }
     }
-	
-	// Insert a refresher in the same location used by other overlays. We want to avoid calculations here but drawing here allows the overlay to show during game pause.
-	[HarmonyPatch(typeof(MapInterface))]
-	internal static class HarmoneyPatchUpdate
-	{
-		[HarmonyPostfix]
-		[HarmonyPatch("MapInterfaceUpdate")]
-		private static void Postfix()
-		{
-			// Same check as MapInterfaceUpdate itself: no map exists (e.g. gravship in flight), or the world map is shown.
-			if ((Find.CurrentMap == null) || (WorldRendererUtility.DrawingMap == false))
-				return;
 
-			OreOverlayGrid Overlay = Find.CurrentMap.GetComponent<OreOverlayGrid>();
+    // Insert a refresher in the same location used by other overlays. We want to avoid calculations here but drawing here allows the overlay to show during game pause.
+    [HarmonyPatch(typeof(MapInterface))]
+    internal static class HarmoneyPatchUpdate
+    {
+        [HarmonyPostfix]
+        [HarmonyPatch("MapInterfaceUpdate")]
+        private static void Postfix()
+        {
+            // Same check as MapInterfaceUpdate itself: no map exists (e.g. gravship in flight), or the world map is shown.
+            if ((Find.CurrentMap == null) || (WorldRendererUtility.DrawingMap == false))
+                return;
 
-			if (Overlay != null)
-			{
-				Overlay.OreGridDraw(); // Draw!
-			}
-		}
-	}
+            OreOverlayGrid Overlay = Find.CurrentMap.GetComponent<OreOverlayGrid>();
+
+            if (Overlay != null)
+            {
+                Overlay.OreGridDraw(); // Draw!
+            }
+        }
+    }
 }
